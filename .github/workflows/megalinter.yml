@@ -51,3 +51,25 @@ jobs:
             megalinter-reports
             mega-linter.log
           retention-days: 7
+  unit-and-build:
+    name: Unit tests and TypeScript build (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install dependencies without lifecycle scripts
+        run: npm install --ignore-scripts
+      - name: Run pure validation and result-policy tests
+        run: npm test
+      - name: Typecheck and build the CLI
+        run: npm run build
